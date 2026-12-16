@@ -1,0 +1,23 @@
+output_dir: results
+figures_dir: figures
+seeds: [0, 1, 2]            # one model per seed; seed 0 is the main model, all three form an ensemble
+threads: 4                  # torch CPU threads, fixed so runs repeat on the same machine
+
+data:
+  dataset: pneumoniamnist   # MedMNIST v2, official train / val / test split
+  size: 64                  # 28, 64, 128 or 224 pixels; 64 is a ~21 MB download
+  root: data                # downloaded on first run, not committed
+
+train:
+  epochs: 15
+  batch_size: 128
+  lr: 0.001
+  weight_decay: 0.0001
+  max_shift: 4              # random translation in pixels (no flips: anatomy is not left-right symmetric)
+  dropout: 0.3
+
+report:
+  bins: 10                  # equal-width bins for ECE and the reliability diagram
+  confident_threshold: 0.9  # a "confident error" is wrong with confidence >= this
+  escalation_rates: [0.05, 0.1, 0.2, 0.3]
+  bootstrap: 1000
