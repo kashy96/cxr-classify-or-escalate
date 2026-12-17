@@ -111,6 +111,15 @@ Brackets are bootstrap 95% CIs (seed 0 only). Positive = pneumonia.
 - Even when half the images are escalated, 8 errors remain among the most-confident half.
 - Nearly all errors are normal X-rays predicted as pneumonia: 74 of 79 for seed 0. A threshold on confidence cannot remove these errors. Catching them would need a different signal, or a model that holds up under the change between the validation and test data.
 
+![Example test X-rays](figures/examples.png)
+
+The figure shows real test images for seed 0:
+- **Top row:** the six least-confident images, which would be escalated. Two of them are errors.
+- **Middle row:** the six most-confident errors. All six are normal X-rays that the model called pneumonia with confidence above 0.999.
+- **Bottom row:** the six most-confident correct predictions, for comparison.
+
+I have no radiology training, so I make no claim about what in these images misled the model. The figure is there so that a reader can look at the cases themselves.
+
 ### Training
 
 ![Training curves](figures/training_curves.png)
@@ -146,6 +155,7 @@ python -m pytest              # offline tests on invented images, under a minute
 python -m cxr.run --quick     # smoke test: downloads the data, 2 epochs, writes to results_quick/
 python -m cxr.run             # full run, 3 seeds, writes logits to results/raw/
 python -m cxr.report          # tables in results/, figures in figures/
+python -m cxr.examples        # figures/examples.png: escalated images and confident errors (needs the data)
 ```
 
 All settings (image size, seeds, threads, training and report options) are in `config.yaml`. `cxr.report` needs only `results/raw/`, so the tables and figures can be rebuilt without retraining.
@@ -160,9 +170,10 @@ cxr/
   metrics.py      accuracy, AUROC, NLL, Brier, ECE, risk-coverage, AURC, errors caught, bootstrap
   run.py          trains each seed, stores val/test logits and training history
   report.py       tables, bootstrap CIs, figures
+  examples.py     grid of real test X-rays: escalated, confident errors, confident correct
 tests/            offline tests with invented images and logits
 results/          RESULTS.md, summary.csv, bootstrap_ci.json, raw/ (logits, histories, data.json)
-figures/          reliability, risk-coverage, errors caught, confidence histogram, training curves
+figures/          reliability, risk-coverage, errors caught, confidence histogram, training curves, example X-rays
 ```
 
 ## References
@@ -176,4 +187,4 @@ figures/          reliability, risk-coverage, errors caught, confidence histogra
 
 ## License
 
-Code: MIT. PneumoniaMNIST is distributed by the MedMNIST authors under CC BY 4.0. It is downloaded at run time and is not included in this repository.
+Code: MIT. PneumoniaMNIST is distributed by the MedMNIST authors under CC BY 4.0. It is downloaded at run time and is not included in this repository, except for the 18 test images shown in `figures/examples.png` (MedMNIST v2, Yang et al. 2023; source images Kermany et al. 2018).

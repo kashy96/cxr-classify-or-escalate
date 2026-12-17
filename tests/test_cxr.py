@@ -8,6 +8,7 @@ import yaml
 
 from cxr import data, metrics as M
 from cxr.calibration import fit_temperature
+from cxr.examples import pick
 from cxr.model import SmallCNN, random_shift
 from cxr.run import run
 from cxr.report import report
@@ -125,3 +126,21 @@ def test_end_to_end(tmp_path):
     for f in ("reliability_test", "risk_coverage", "errors_caught", "confidence_hist", "training_curves"):
         assert (tmp_path / "figures" / f"{f}.png").exists()
     assert "Bootstrap" in (tmp_path / "results/RESULTS.md").read_text(encoding="utf-8")
+
+
+def test_examples_pick_rows():
+    correct = np.array([True, False, True, False, True])
+    conf = np.array([0.55, 0.99, 0.95, 0.6, 0.51])
+    least, confident_wrong, confident_right = pick(correct, conf, 2)
+    assert list(least) == [4, 0]
+    assert list(confident_wrong) == [1, 3]
+    assert list(confident_right) == [2, 0]
+
+
+def test_bootstrap_all_nan_is_quiet():
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        lo, hi = M.bootstrap_ci(lambda c: float("nan"), np.ones(5, bool), n=10)
+    assert np.isnan(lo) and np.isnan(hi)

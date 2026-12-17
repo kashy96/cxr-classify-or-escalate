@@ -117,5 +117,8 @@ def bootstrap_ci(stat, *arrays, n=1000, seed=0, alpha=0.05):
     for _ in range(n):
         i = rng.integers(0, size, size)
         values.append(stat(*(a[i] for a in arrays)))
+    values = np.asarray(values, dtype=float)
+    if np.isnan(values).all():  # e.g. errors_caught when a resample has no errors
+        return float("nan"), float("nan")
     lo, hi = np.nanpercentile(values, [100 * alpha / 2, 100 * (1 - alpha / 2)])
     return float(lo), float(hi)
